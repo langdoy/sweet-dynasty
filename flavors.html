@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flavors — Sweet Dynasty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+/* ===== FLAVORS PAGE ===== */
+body { background: var(--paper); }
+
+.page-head {
+  padding: clamp(40px, 5vw, 70px) 0 clamp(28px, 3vw, 40px);
+  border-bottom: 1px solid var(--paper-edge);
+}
+.page-head__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.page-head h1 {
+  font-size: clamp(60px, 11vw, 180px);
+  line-height: 0.9;
+  margin: 0;
+}
+.page-head h1 em { color: var(--accent); font-style: italic; transition: color .5s; }
+.page-head__meta {
+  text-align: right;
+  max-width: 30ch;
+  margin-top: 16px;
+}
+.page-head__meta p { font-size: 15px; margin: 8px 0 0; }
+
+/* Filter chips */
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 14px 0 0;
+}
+.filter-chip {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--paper-edge);
+  font-family: var(--f-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  transition: all .2s;
+}
+.filter-chip:hover { border-color: var(--ink); color: var(--ink); }
+.filter-chip.is-active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.filter-count {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  margin-left: 8px;
+  opacity: 0.7;
+}
+
+/* ===== MAGAZINE SPLIT ===== */
+.flavor-stage {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  min-height: 80vh;
+}
+.flavor-list {
+  border-right: 1px solid var(--paper-edge);
+  padding: 0;
+  position: sticky;
+  top: 72px;
+  height: calc(100vh - 72px);
+  overflow-y: auto;
+  background: var(--paper);
+}
+.flavor-list::-webkit-scrollbar { width: 6px; }
+.flavor-list::-webkit-scrollbar-thumb { background: var(--paper-edge); border-radius: 3px; }
+
+.flavor-item {
+  display: grid;
+  grid-template-columns: 36px 1fr 22px;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 26px;
+  border-bottom: 1px solid var(--paper-edge);
+  cursor: pointer;
+  background: transparent;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  width: 100%;
+  text-align: left;
+  transition: background .2s;
+  position: relative;
+}
+.flavor-item:hover { background: var(--paper-deep); }
+.flavor-item.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.flavor-item.is-active .flavor-item__num,
+.flavor-item.is-active .flavor-item__meta { color: rgba(244,236,220,0.6); }
+.flavor-item__num {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-mute);
+}
+.flavor-item__main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.flavor-item__name {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 26px;
+  line-height: 1;
+}
+.flavor-item__meta {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.flavor-item__swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset -1px -2px 4px rgba(0,0,0,.2);
+}
+.flavor-item.is-hidden { display: none; }
+
+/* DETAIL PANEL */
+.flavor-detail {
+  padding: clamp(32px, 4vw, 64px) clamp(32px, 5vw, 80px);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+  background: var(--paper);
+}
+.flavor-detail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent-soft);
+  opacity: 0.08;
+  pointer-events: none;
+  transition: background .5s;
+}
+.flavor-detail__media {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  aspect-ratio: 4/5;
+  background: var(--paper-deep);
+}
+.flavor-detail__media img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.flavor-detail__tag {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.flavor-detail__tag::before { content: ""; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; transition: background .5s; }
+
+.flavor-detail__copy { padding-top: 12px; }
+.flavor-detail__category {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.flavor-detail__category::before { content: ""; width: 24px; height: 1.5px; background: var(--accent); transition: background .5s; }
+
+.flavor-detail__title {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: clamp(56px, 8vw, 110px);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  margin: 0 0 8px;
+}
+.flavor-detail__title sup {
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--ink-mute);
+  vertical-align: top;
+  margin-left: 6px;
+  position: relative;
+  top: 12px;
+}
+.flavor-detail__romaji {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ink-mute);
+  margin: 0 0 26px;
+}
+.flavor-detail__body {
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin: 0 0 32px;
+  max-width: 48ch;
+}
+.flavor-detail__notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  padding: 24px 0;
+  border-top: 1px solid var(--paper-edge);
+  border-bottom: 1px solid var(--paper-edge);
+  margin: 28px 0;
+}
+.flavor-detail__notes h5 {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin: 0 0 6px;
+  font-weight: 500;
+}
+.flavor-detail__notes p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.serving-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.serving-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  border: 1px solid var(--paper-edge);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.serving-pill::before {
+  content: "";
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: background .5s;
+}
+
+.flavor-counter {
+  position: absolute;
+  top: 24px;
+  right: clamp(32px, 5vw, 80px);
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: clamp(28px, 4vw, 56px);
+  line-height: 1;
+  color: var(--accent);
+  transition: color .5s;
+}
+.flavor-counter small {
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink-mute);
+  display: block;
+  margin-top: 4px;
+}
+
+@media (max-width: 980px) {
+  .flavor-detail { grid-template-columns: 1fr; }
+  .flavor-counter { position: static; margin-bottom: 16px; }
+}
+
+@media (max-width: 760px) {
+  .flavor-stage { grid-template-columns: 1fr; }
+  .flavor-list {
+    position: relative;
+    top: 0;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--paper-edge);
+    max-height: 320px;
+  }
+  .flavor-detail { padding: 32px 20px; }
+  .flavor-detail__notes { grid-template-columns: 1fr 1fr; }
+}
+
+/* BOTTOM: pairing suggestions */
+.pairings {
+  background: var(--ink);
+  color: var(--paper);
+  padding: clamp(64px, 9vw, 120px) 0;
+}
+.pairings h2 { color: var(--paper); }
+.pair-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 48px;
+}
+.pair-card {
+  background: rgba(244,236,220,0.05);
+  border: 1px solid rgba(244,236,220,0.12);
+  border-radius: var(--radius);
+  padding: 26px 22px;
+}
+.pair-card .label { color: rgba(244,236,220,0.55); }
+.pair-card h3 {
+  color: var(--paper);
+  font-size: 22px;
+  margin: 12px 0 6px;
+}
+.pair-card p { color: rgba(244,236,220,0.7); font-size: 14px; margin: 0; }
+.pair-card .scoops {
+  display: flex;
+  margin-top: 18px;
+}
+.pair-card .scoop {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  margin-left: -10px;
+  box-shadow: inset -2px -3px 6px rgba(0,0,0,.25);
+}
+.pair-card .scoop:first-child { margin-left: 0; }
+@media (max-width: 880px) { .pair-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .pair-grid { grid-template-columns: 1fr; } }
+
+/* mini CTA */
+.flavor-cta {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+</style>
+</head>
+<body data-screen-label="02 Flavors">
+
+<div class="tint-strip"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="index.html" class="nav__brand"><span class="nav__brand-mark"></span> Sweet Dynasty</a>
+    <ul class="nav__links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="flavors.html" class="is-active">Flavors</a></li>
+      <li><a href="cakes.html">Cakes</a></li>
+      <li><a href="visit.html">Visit</a></li>
+    </ul>
+    <a href="cakes.html#how" class="nav__cta">Order a cake</a>
+    <button class="nav__burger" aria-label="Menu" onclick="document.getElementById('mobileMenu').classList.toggle('is-open')"><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="flavors.html" class="is-active">Flavors</a>
+  <a href="cakes.html">Cakes</a>
+  <a href="visit.html">Visit</a>
+</div>
+
+<!-- PAGE HEAD -->
+<section class="page-head">
+  <div class="container">
+    <div class="page-head__top">
+      <div>
+        <div class="eyebrow"><span class="label">The Menu</span></div>
+        <h1>The <em>flavors.</em></h1>
+      </div>
+      <div class="page-head__meta">
+        <span class="label">Daily list · 12 total</span>
+        <p>Every flavor is hand-churned in-shop. Six are Asian-inspired. Click any name to read its story — the whole site takes its color along with you.</p>
+      </div>
+    </div>
+    <div class="filters">
+      <button class="filter-chip is-active" data-filter="all">All <span class="filter-count">12</span></button>
+      <button class="filter-chip" data-filter="asian">Asian-inspired <span class="filter-count">06</span></button>
+      <button class="filter-chip" data-filter="classic">Classic <span class="filter-count">04</span></button>
+      <button class="filter-chip" data-filter="fruit">Fruit <span class="filter-count">02</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- FLAVOR STAGE -->
+<section class="flavor-stage">
+  <div class="flavor-list" id="flavorList">
+    <!-- items injected below -->
+  </div>
+
+  <div class="flavor-detail" id="flavorDetail">
+    <div class="flavor-counter" id="flavorCounter">01<small>of twelve</small></div>
+    <div class="flavor-detail__media">
+      <img id="fdImg" src="assets/flavor-taro.jpeg" alt="">
+      <div class="flavor-detail__tag" id="fdTag">亚 · Asian-inspired</div>
+    </div>
+    <div class="flavor-detail__copy">
+      <div class="flavor-detail__category" id="fdCat">Signature</div>
+      <h2 class="flavor-detail__title" id="fdTitle">Taro</h2>
+      <p class="flavor-detail__romaji" id="fdRomaji">香芋 · xiāng yù</p>
+      <p class="flavor-detail__body" id="fdBody"></p>
+
+      <div class="flavor-detail__notes">
+        <div><h5>Texture</h5><p id="fdTex">Velvety</p></div>
+        <div><h5>Sweetness</h5><p id="fdSweet">Medium</p></div>
+        <div><h5>Best in</h5><p id="fdBest">Sugar cone</p></div>
+      </div>
+
+      <div class="serving-row">
+        <span class="serving-pill">Single scoop</span>
+        <span class="serving-pill">Double</span>
+        <span class="serving-pill">Pint to-go</span>
+        <span class="serving-pill" id="fdCakePill">As cake layer</span>
+      </div>
+
+      <a href="cakes.html" class="flavor-cta">Build a cake with this flavor <span class="btn-arrow"></span></a>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE BREAK -->
+<div class="marquee">
+  <div class="marquee__track">
+    <span>Hand-churned daily<i class="marquee__dot"></i></span>
+    <span>No artificial dyes<i class="marquee__dot"></i></span>
+    <span>Real fruit, real tea<i class="marquee__dot"></i></span>
+    <span>Two-scoop cones<i class="marquee__dot"></i></span>
+    <span>Pints to go<i class="marquee__dot"></i></span>
+    <span>Available in every cake<i class="marquee__dot"></i></span>
+    <span>Hand-churned daily<i class="marquee__dot"></i></span>
+    <span>No artificial dyes<i class="marquee__dot"></i></span>
+    <span>Real fruit, real tea<i class="marquee__dot"></i></span>
+    <span>Two-scoop cones<i class="marquee__dot"></i></span>
+    <span>Pints to go<i class="marquee__dot"></i></span>
+    <span>Available in every cake<i class="marquee__dot"></i></span>
+  </div>
+</div>
+
+<!-- PAIRINGS -->
+<section class="pairings">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow"><span class="label" style="color:rgba(244,236,220,0.55)">Staff picks</span></div>
+        <h2>Pairings we'd<br>recommend.</h2>
+      </div>
+      <div class="section-head__meta">
+        <p style="color:rgba(244,236,220,0.7);">If you can't decide — and most of us can't — start here. Two-scoop cones, $7. Add an extra for a dollar.</p>
+      </div>
+    </div>
+    <div class="pair-grid">
+      <div class="pair-card">
+        <span class="label">№ 01 · The signature</span>
+        <h3>Sesame + Taro</h3>
+        <p>Earthy and floral. The pairing that put us on the map.</p>
+        <div class="scoops">
+          <div class="scoop" style="background:#9b8e88;"></div>
+          <div class="scoop" style="background:#c9aed4;"></div>
+        </div>
+      </div>
+      <div class="pair-card">
+        <span class="label">№ 02 · For the matcha-head</span>
+        <h3>Green Tea + Red Bean</h3>
+        <p>The classic Asian dessert combo, in cream form.</p>
+        <div class="scoops">
+          <div class="scoop" style="background:#b9c08a;"></div>
+          <div class="scoop" style="background:#b88a72;"></div>
+        </div>
+      </div>
+      <div class="pair-card">
+        <span class="label">№ 03 · Sunshine</span>
+        <h3>Mango + Lychee</h3>
+        <p>Two-scoop tropical vacation. Sorbet-bright.</p>
+        <div class="scoops">
+          <div class="scoop" style="background:#f5cf68;"></div>
+          <div class="scoop" style="background:#e8c8d2;"></div>
+        </div>
+      </div>
+      <div class="pair-card">
+        <span class="label">№ 04 · After-dinner</span>
+        <h3>Coffee + Milk Chocolate</h3>
+        <p>For people who order an espresso right after the sundae.</p>
+        <div class="scoops">
+          <div class="scoop" style="background:#b89274;"></div>
+          <div class="scoop" style="background:#8c6346;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <h4>Sweet Dynasty</h4>
+        <p class="footer__brand-line">Homemade <em>scoops</em>,<br>since two-<em>thousand</em><br>eleven.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Brooklyn</h4>
+        <address>5918 5th Ave<br>Brooklyn, NY 11220</address>
+      </div>
+      <div class="footer__col">
+        <h4>Edison</h4>
+        <address>861 Route 1 S<br>Edison, NJ 08817<br>(732) 638-9898</address>
+      </div>
+      <div class="footer__col">
+        <h4>Menu</h4>
+        <ul>
+          <li><a href="flavors.html">Flavors</a></li>
+          <li><a href="cakes.html">Cakes</a></li>
+          <li><a href="visit.html">How to order</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 Sweet Dynasty</span>
+      <span>Made on premise · Brooklyn + Edison</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const FLAVORS = [
+  { id: 'taro', name: 'Taro', category: 'asian', cat: 'Asian · Signature',
+    romaji: '香芋 · xiāng yù',
+    img: 'assets/flavor-taro.jpeg',
+    swatch: 'var(--c-taro-deep)',
+    soft: 'var(--c-taro)',
+    body: "One of our most popular flavors. Crafted to perfection — sweet and nutty with that unmistakable hint of exotic character. The purple is real taro root, not coloring.",
+    notes: { tex: 'Velvety', sweet: 'Medium', best: 'Sugar cone' }
+  },
+  { id: 'sesame', name: 'Black Sesame', category: 'asian', cat: 'Asian · House signature',
+    romaji: '黑芝麻 · hēi zhī ma',
+    img: 'assets/flavor-black-sesame.jpeg',
+    swatch: 'var(--c-sesame-deep)',
+    soft: 'var(--c-sesame)',
+    body: "Our signature. It's like no other — earthy, deeply toasted, with a velvety sweetness and that striking dark color. The one regulars come back for.",
+    notes: { tex: 'Velvety', sweet: 'Low', best: 'Waffle cone' }
+  },
+  { id: 'matcha', name: 'Green Tea', category: 'asian', cat: 'Asian · Matcha',
+    romaji: '抹茶 · matcha',
+    img: 'assets/flavor-green-tea.jpeg',
+    swatch: 'var(--c-matcha-deep)',
+    soft: 'var(--c-matcha)',
+    body: "A serene, Asian-inspired dessert that captures the delicate, earthy notes of green tea in a luxuriously creamy frozen form. A harmonious blend of tradition and sweetness.",
+    notes: { tex: 'Silky', sweet: 'Low', best: 'Cup' }
+  },
+  { id: 'lychee', name: 'Lychee', category: 'asian', cat: 'Asian · Fruit',
+    romaji: '荔枝 · lì zhī',
+    img: 'assets/flavor-lychee.jpeg',
+    swatch: 'var(--c-lychee-deep)',
+    soft: 'var(--c-lychee)',
+    body: "One of our most unique flavors — bits of real lychee fruit in every scoop. Tropical, fragrant, and refreshing. Tastes like summer in Guangzhou.",
+    notes: { tex: 'Creamy + bits', sweet: 'Medium', best: 'Cup' }
+  },
+  { id: 'milktea', name: 'Milk Tea', category: 'asian', cat: 'Asian · Comfort',
+    romaji: '奶茶 · nǎi chá',
+    img: 'assets/flavor-milk-tea.jpeg',
+    swatch: 'var(--c-milktea-deep)',
+    soft: 'var(--c-milktea)',
+    body: "Rich and creamy, capturing the essence of traditional milk tea — that comforting brewed-black-tea-with-milk warmth, turned cold and spoonable.",
+    notes: { tex: 'Smooth', sweet: 'Medium', best: 'Sugar cone' }
+  },
+  { id: 'redbean', name: 'Red Bean', category: 'asian', cat: 'Asian · Heritage',
+    romaji: '红豆 · hóng dòu',
+    img: 'assets/flavor-red-bean.jpeg',
+    swatch: 'var(--c-redbean-deep)',
+    soft: 'var(--c-redbean)',
+    body: "A delightful fusion of sweet and nutty — velvety smooth ice cream paired with rich, earthy red bean. Tastes like the inside of a mooncake.",
+    notes: { tex: 'Creamy + bits', sweet: 'Medium', best: 'Cup' }
+  },
+  { id: 'mango', name: 'Mango', category: 'fruit', cat: 'Fruit · Real',
+    romaji: 'mango · 芒果',
+    img: 'assets/flavor-mango.jpeg',
+    swatch: 'var(--c-mango-deep)',
+    soft: 'var(--c-mango)',
+    body: "Perfectly-ripened mango transformed into a creamy, refreshing frozen treat. A tropical paradise in a scoop — bright, golden, and unapologetically sunny.",
+    notes: { tex: 'Creamy', sweet: 'High', best: 'Waffle cone' }
+  },
+  { id: 'strawberry', name: 'Strawberry', category: 'fruit', cat: 'Fruit · Berries',
+    romaji: 'strawberry · 草莓',
+    img: 'assets/flavor-strawberry.jpeg',
+    swatch: 'var(--c-strawberry-deep)',
+    soft: 'var(--c-strawberry)',
+    body: "A berry lover's dream — packed with the vibrant, natural sweetness of real strawberries blended into every creamy, luscious scoop.",
+    notes: { tex: 'Creamy + fruit', sweet: 'High', best: 'Sugar cone' }
+  },
+  { id: 'cookies', name: "Cookies 'n Cream", category: 'classic', cat: 'Classic · Crowd-pleaser',
+    romaji: 'the original',
+    img: 'assets/flavor-cookies-cream.jpeg',
+    swatch: 'var(--c-cookies-deep)',
+    soft: 'var(--c-cookies)',
+    body: "Smooth, creamy vanilla ice cream generously swirled with chunks of crunchy chocolate cookies. A perfect harmony of textures and flavors in every bite.",
+    notes: { tex: 'Crunchy', sweet: 'Medium', best: 'Waffle cone' }
+  },
+  { id: 'coffee', name: 'Coffee', category: 'classic', cat: 'Classic · Bold',
+    romaji: 'coffee · 咖啡',
+    img: 'assets/flavor-coffee.jpeg',
+    swatch: 'var(--c-coffee-deep)',
+    soft: 'var(--c-coffee)',
+    body: "Bold and creamy. The rich, robust flavor of freshly-brewed coffee beans transformed into a luscious frozen treat. A coffee-lover's dream.",
+    notes: { tex: 'Silky', sweet: 'Low', best: 'Affogato' }
+  },
+  { id: 'chocolate', name: 'Milk Chocolate', category: 'classic', cat: 'Classic · Indulgent',
+    romaji: 'milk chocolate · 巧克力',
+    img: 'assets/flavor-milk-chocolate.jpeg',
+    swatch: 'var(--c-chocolate-deep)',
+    soft: 'var(--c-chocolate)',
+    body: "Smooth and indulgent — the luscious notes of creamy milk meet the sweet, comforting taste of milk chocolate. Each bite is a blissful chocolate experience.",
+    notes: { tex: 'Rich', sweet: 'High', best: 'Sugar cone' }
+  },
+  { id: 'vanilla', name: 'Vanilla', category: 'classic', cat: 'Classic · Reimagined',
+    romaji: 'vanilla · 香草',
+    img: 'assets/flavor-vanilla.jpeg',
+    swatch: 'var(--c-vanilla-deep)',
+    soft: 'var(--c-vanilla)',
+    body: "Our not-so-traditional vanilla is a revelation — rich and aromatic, a twist on the classic with a depth and complexity that surprises every time.",
+    notes: { tex: 'Creamy', sweet: 'Medium', best: 'Sundae base' }
+  }
+];
+
+const list = document.getElementById('flavorList');
+const root = document.documentElement;
+
+FLAVORS.forEach((f, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'flavor-item';
+  btn.dataset.category = f.category;
+  btn.dataset.idx = i;
+  btn.style.setProperty('--swatch', f.swatch);
+  btn.innerHTML = `
+    <span class="flavor-item__num">№ ${String(i+1).padStart(2,'0')}</span>
+    <div class="flavor-item__main">
+      <span class="flavor-item__name">${f.name}</span>
+      <span class="flavor-item__meta">${f.cat}</span>
+    </div>
+    <span class="flavor-item__swatch"></span>
+  `;
+  btn.addEventListener('click', () => selectFlavor(i));
+  btn.addEventListener('mouseenter', () => selectFlavor(i, false));
+  list.appendChild(btn);
+});
+
+function selectFlavor(idx, scroll=true) {
+  const f = FLAVORS[idx];
+  // active state in list
+  document.querySelectorAll('.flavor-item').forEach((el, i) => {
+    el.classList.toggle('is-active', i === idx);
+  });
+  // detail panel
+  document.getElementById('fdImg').src = f.img;
+  document.getElementById('fdImg').alt = f.name + ' ice cream';
+  document.getElementById('fdTag').textContent = f.category === 'asian' ? '亚 · Asian-inspired' : (f.category === 'fruit' ? '🍓 · Real fruit' : '★ · Classic');
+  document.getElementById('fdCat').textContent = f.cat;
+  document.getElementById('fdTitle').innerHTML = f.name + `<sup>№ ${String(idx+1).padStart(2,'0')}</sup>`;
+  document.getElementById('fdRomaji').textContent = f.romaji;
+  document.getElementById('fdBody').textContent = f.body;
+  document.getElementById('fdTex').textContent = f.notes.tex;
+  document.getElementById('fdSweet').textContent = f.notes.sweet;
+  document.getElementById('fdBest').textContent = f.notes.best;
+  document.getElementById('flavorCounter').innerHTML = String(idx+1).padStart(2,'0') + '<small>of twelve</small>';
+  // tint
+  root.style.setProperty('--accent', f.swatch);
+  root.style.setProperty('--accent-soft', f.soft);
+}
+
+// filters
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('is-active'));
+    chip.classList.add('is-active');
+    const f = chip.dataset.filter;
+    document.querySelectorAll('.flavor-item').forEach(el => {
+      el.classList.toggle('is-hidden', f !== 'all' && el.dataset.category !== f);
+    });
+    // jump to first visible
+    const first = document.querySelector('.flavor-item:not(.is-hidden)');
+    if (first) selectFlavor(parseInt(first.dataset.idx));
+  });
+});
+
+// init
+selectFlavor(0);
+</script>
+</body>
+</html>

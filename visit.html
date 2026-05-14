@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visit & Order — Sweet Dynasty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+:root { --accent: var(--c-matcha-deep); --accent-soft: var(--c-matcha); }
+
+/* HERO */
+.visit-hero {
+  padding: clamp(40px, 5vw, 70px) 0 clamp(40px, 5vw, 80px);
+}
+.visit-hero__grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(28px, 5vw, 80px);
+  align-items: end;
+}
+.visit-hero h1 {
+  font-size: clamp(64px, 12vw, 200px);
+  line-height: 0.88;
+  margin: 0;
+}
+.visit-hero h1 em { color: var(--accent); font-style: italic; }
+.visit-hero__lede p {
+  font-size: clamp(17px, 1.4vw, 20px);
+  margin: 32px 0 0;
+  max-width: 42ch;
+  line-height: 1.5;
+}
+.visit-hero__photo {
+  aspect-ratio: 4/3;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+.visit-hero__photo img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 880px) { .visit-hero__grid { grid-template-columns: 1fr; } }
+
+/* LOCATION CARDS (large) */
+.locations { padding: clamp(40px, 6vw, 80px) 0 clamp(64px, 9vw, 120px); }
+.location {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 0;
+  border: 1px solid var(--paper-edge);
+  border-radius: 24px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  background: var(--paper);
+}
+.location__media {
+  position: relative;
+  aspect-ratio: 5/6;
+  min-height: 480px;
+  background: var(--paper-deep);
+}
+.location__media img { width: 100%; height: 100%; object-fit: cover; }
+.location__media .badge {
+  position: absolute;
+  top: 22px; left: 22px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.location__media .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c-matcha-deep); }
+.location__media .badge--edison::before { background: var(--c-mango-deep); }
+
+.location__content {
+  padding: clamp(32px, 4vw, 60px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+.location__title {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: clamp(56px, 6vw, 96px);
+  line-height: 0.92;
+  margin: 8px 0 14px;
+}
+.location__sub {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.location__address {
+  font-family: var(--f-body);
+  font-size: 17px;
+  font-style: normal;
+  color: var(--ink-soft);
+  margin: 16px 0 24px;
+  line-height: 1.5;
+}
+.location__tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 26px; }
+
+.location__split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--paper-edge);
+}
+.location__split h5 {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin: 0 0 12px;
+  font-weight: 500;
+}
+.hours-table {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 18px;
+  color: var(--ink);
+}
+.hours-table span:nth-child(odd) { color: var(--ink-mute); }
+.contact-list { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.contact-list li { margin: 0 0 10px; display: flex; gap: 8px; align-items: center; color: var(--ink); }
+.contact-list li .label-inline {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  min-width: 50px;
+}
+
+.location__cta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+@media (max-width: 960px) {
+  .location { grid-template-columns: 1fr; }
+  .location__media { min-height: 360px; }
+}
+@media (max-width: 560px) {
+  .location__split { grid-template-columns: 1fr; gap: 24px; }
+}
+
+/* HOW TO ORDER */
+.how-order {
+  background: var(--paper-deep);
+  padding: clamp(64px, 9vw, 120px) 0;
+  border-top: 1px solid var(--paper-edge);
+  border-bottom: 1px solid var(--paper-edge);
+}
+.how-order__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 56px;
+}
+.how-card {
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 18px;
+  padding: 36px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.how-card__num {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 56px;
+  color: var(--accent);
+  line-height: 0.9;
+}
+.how-card h3 { margin: 0 0 4px; font-size: 22px; }
+.how-card p { margin: 0; font-size: 14px; }
+.how-card__tag {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  border-top: 1px dashed var(--paper-edge);
+  padding-top: 14px;
+  margin-top: auto;
+}
+@media (max-width: 820px) { .how-order__grid { grid-template-columns: 1fr; } }
+
+/* ABOUT */
+.about {
+  padding: clamp(80px, 11vw, 160px) 0;
+}
+.about__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+}
+.about__media {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.about__photo {
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 3/4;
+  background: var(--paper-deep);
+}
+.about__photo:nth-child(2) { margin-top: 56px; }
+.about__photo img { width: 100%; height: 100%; object-fit: cover; }
+.about__body p { font-size: 17px; line-height: 1.6; max-width: 56ch; margin-bottom: 1em; }
+.about__big {
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: clamp(32px, 3.8vw, 48px);
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 24px 0 32px;
+}
+.about__big em { color: var(--accent); }
+.about__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--paper-edge);
+}
+.about__stats strong {
+  display: block;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: clamp(36px, 4vw, 56px);
+  color: var(--ink);
+  line-height: 1;
+}
+.about__stats span {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  display: block;
+  margin-top: 8px;
+}
+@media (max-width: 880px) { .about__grid { grid-template-columns: 1fr; } }
+
+/* FAQ */
+.faq { padding: clamp(64px, 9vw, 120px) 0; background: var(--paper-deep); border-top: 1px solid var(--paper-edge); border-bottom: 1px solid var(--paper-edge); }
+.faq__grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(28px, 5vw, 80px); align-items: start; }
+.faq h2 { margin-bottom: 12px; }
+.faq__list { display: flex; flex-direction: column; }
+.faq-item {
+  border-bottom: 1px solid var(--paper-edge);
+  padding: 20px 0;
+}
+.faq-item summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: clamp(22px, 2.4vw, 30px);
+  color: var(--ink);
+  line-height: 1.2;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: "+";
+  font-family: var(--f-body);
+  font-style: normal;
+  font-weight: 300;
+  font-size: 28px;
+  color: var(--ink-mute);
+  transition: transform .2s;
+}
+.faq-item[open] summary::after { content: "−"; }
+.faq-item p { margin: 16px 0 0; font-size: 16px; color: var(--ink-soft); max-width: 56ch; }
+@media (max-width: 820px) { .faq__grid { grid-template-columns: 1fr; } }
+
+/* CTA STRIP */
+.cta-strip {
+  text-align: center;
+  padding: clamp(80px, 12vw, 160px) 0;
+}
+.cta-strip h2 { font-size: clamp(48px, 8vw, 120px); }
+.cta-strip h2 em { color: var(--accent); font-style: italic; }
+</style>
+</head>
+<body data-screen-label="04 Visit">
+
+<div class="tint-strip"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="index.html" class="nav__brand"><span class="nav__brand-mark"></span> Sweet Dynasty</a>
+    <ul class="nav__links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="flavors.html">Flavors</a></li>
+      <li><a href="cakes.html">Cakes</a></li>
+      <li><a href="visit.html" class="is-active">Visit</a></li>
+    </ul>
+    <a href="cakes.html#how" class="nav__cta">Order a cake</a>
+    <button class="nav__burger" aria-label="Menu" onclick="document.getElementById('mobileMenu').classList.toggle('is-open')"><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="flavors.html">Flavors</a>
+  <a href="cakes.html">Cakes</a>
+  <a href="visit.html" class="is-active">Visit</a>
+</div>
+
+<!-- HERO -->
+<header class="visit-hero">
+  <div class="container">
+    <div class="visit-hero__grid">
+      <div class="visit-hero__lede">
+        <div class="eyebrow"><span class="label">Find us — order — say hi</span></div>
+        <h1>Two shops.<br>One <em>family.</em></h1>
+        <p>We've been scooping in Brooklyn since 2011 and on Route 1 in Edison since the day we found a second freezer big enough to fit our dreams. Come say hi.</p>
+      </div>
+      <div class="visit-hero__photo">
+        <img src="assets/storefront.jpeg" alt="Sweet Dynasty Edison storefront on Route 1">
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MARQUEE -->
+<div class="marquee marquee--reverse">
+  <div class="marquee__track">
+    <span>Walk-ins welcome<i class="marquee__dot"></i></span>
+    <span>Cakes by phone<i class="marquee__dot"></i></span>
+    <span>Open 7 days<i class="marquee__dot"></i></span>
+    <span>Two-flavor scoops<i class="marquee__dot"></i></span>
+    <span>Pints to go<i class="marquee__dot"></i></span>
+    <span>Brooklyn + Edison<i class="marquee__dot"></i></span>
+    <span>Walk-ins welcome<i class="marquee__dot"></i></span>
+    <span>Cakes by phone<i class="marquee__dot"></i></span>
+    <span>Open 7 days<i class="marquee__dot"></i></span>
+    <span>Two-flavor scoops<i class="marquee__dot"></i></span>
+    <span>Pints to go<i class="marquee__dot"></i></span>
+    <span>Brooklyn + Edison<i class="marquee__dot"></i></span>
+  </div>
+</div>
+
+<!-- LOCATION CARDS -->
+<section class="locations">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow"><span class="label">Locations</span></div>
+        <h2>Come find us.</h2>
+      </div>
+      <div class="section-head__meta">
+        <p>Same flavors, same family. Brooklyn pours boba; Edison runs the soft serve machine.</p>
+      </div>
+    </div>
+
+    <!-- Brooklyn -->
+    <article class="location">
+      <div class="location__media">
+        <img src="assets/storefront-brooklyn.jpeg" alt="Sweet Dynasty Brooklyn storefront">
+        <span class="badge">№ 01 · Flagship</span>
+      </div>
+      <div class="location__content">
+        <div>
+          <span class="location__sub">Brooklyn, NY</span>
+          <h2 class="location__title">Brooklyn.</h2>
+          <address class="location__address">5918 5th Avenue<br>Brooklyn, NY 11220</address>
+          <div class="location__tags">
+            <span class="tag">Scoops</span>
+            <span class="tag">Ice cream cakes</span>
+            <span class="tag">Boba tea</span>
+            <span class="tag">Pints</span>
+          </div>
+
+          <div class="location__split">
+            <div>
+              <h5>Hours</h5>
+              <div class="hours-table">
+                <span>Mon</span><span>12:00 – 9:30 pm</span>
+                <span>Tue</span><span>12:00 – 9:30 pm</span>
+                <span>Wed</span><span>5:00 – 9:30 pm</span>
+                <span>Thu</span><span>12:00 – 9:30 pm</span>
+                <span>Fri</span><span>12:00 – 10:00 pm</span>
+                <span>Sat</span><span>12:00 – 10:00 pm</span>
+                <span>Sun</span><span>12:00 – 9:30 pm</span>
+              </div>
+            </div>
+            <div>
+              <h5>Contact</h5>
+              <ul class="contact-list">
+                <li><span class="label-inline">Call</span> (718) 765-1668</li>
+                <li><span class="label-inline">For</span> Cake orders, hours</li>
+                <li><span class="label-inline">Near</span> Sunset Park, R train</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="location__cta">
+          <a href="https://maps.google.com/?q=5918+5th+Ave+Brooklyn+NY+11220" target="_blank" class="btn">Directions <span class="btn-arrow"></span></a>
+          <a href="cakes.html#how" class="btn btn--ghost">Order a cake</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Edison -->
+    <article class="location">
+      <div class="location__media">
+        <img src="assets/storefront.jpeg" alt="Sweet Dynasty Edison storefront">
+        <span class="badge badge--edison">№ 02 · Logan Plaza</span>
+      </div>
+      <div class="location__content">
+        <div>
+          <span class="location__sub">Edison, NJ</span>
+          <h2 class="location__title">Edison.</h2>
+          <address class="location__address">861 Route 1 South<br>Edison, NJ 08817<br>(Inside Logan Plaza)</address>
+          <div class="location__tags">
+            <span class="tag">Scoops</span>
+            <span class="tag">Ice cream cakes</span>
+            <span class="tag">Soft serve</span>
+            <span class="tag">Pints</span>
+          </div>
+
+          <div class="location__split">
+            <div>
+              <h5>Hours</h5>
+              <div class="hours-table">
+                <span>Mon</span><span>12:00 – 9:30 pm</span>
+                <span>Tue</span><span>12:00 – 9:30 pm</span>
+                <span>Wed</span><span>5:00 – 9:30 pm</span>
+                <span>Thu</span><span>12:00 – 9:30 pm</span>
+                <span>Fri</span><span>12:00 – 10:00 pm</span>
+                <span>Sat</span><span>12:00 – 10:00 pm</span>
+                <span>Sun</span><span>12:00 – 9:30 pm</span>
+              </div>
+            </div>
+            <div>
+              <h5>Contact</h5>
+              <ul class="contact-list">
+                <li><span class="label-inline">Call</span> (732) 638-9898</li>
+                <li><span class="label-inline">For</span> Cake orders, hours</li>
+                <li><span class="label-inline">Plaza</span> Free parking</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="location__cta">
+          <a href="https://maps.google.com/?q=861+Route+1+S+Edison+NJ+08817" target="_blank" class="btn">Directions <span class="btn-arrow"></span></a>
+          <a href="cakes.html#how" class="btn btn--ghost">Order a cake</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- HOW TO ORDER -->
+<section class="how-order">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow"><span class="label">How to order</span></div>
+        <h2>Three ways to<br>get a scoop.</h2>
+      </div>
+      <div class="section-head__meta">
+        <p>Scoops, sundaes, and pints — walk right in. Cakes and large orders — give us a heads-up.</p>
+      </div>
+    </div>
+    <div class="how-order__grid">
+      <div class="how-card">
+        <div class="how-card__num">01</div>
+        <div>
+          <h3>Walk in</h3>
+          <p>Single scoops, doubles, cones, sundaes, milkshakes, soft serve (Edison) and boba (Brooklyn). No order needed — just show up.</p>
+        </div>
+        <div class="how-card__tag">For scoops + casual</div>
+      </div>
+      <div class="how-card">
+        <div class="how-card__num">02</div>
+        <div>
+          <h3>Call ahead</h3>
+          <p>Cakes, large pints, custom flavors. Phone the shop directly and we'll book it in — most cakes ready next day.</p>
+        </div>
+        <div class="how-card__tag">For cakes + parties</div>
+      </div>
+      <div class="how-card">
+        <div class="how-card__num">03</div>
+        <div>
+          <h3>Stop by + plan</h3>
+          <p>For weddings, edible photo prints, or custom characters — come in to chat. We'll talk design and lock dates.</p>
+        </div>
+        <div class="how-card__tag">For custom · 72hr notice</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="container">
+    <div class="about__grid">
+      <div class="about__media">
+        <div class="about__photo"><img src="assets/cone-taro-hand.jpeg" alt="Taro cone in hand"></div>
+        <div class="about__photo"><img src="assets/cones-pair.jpeg" alt="Two cones side by side"></div>
+      </div>
+      <div class="about__body">
+        <div class="eyebrow"><span class="label">Our story</span></div>
+        <h2>Family-run,<br>since 2011.</h2>
+        <p class="about__big">More than an ice cream parlor — a family-owned shop serving up <em>sweet smiles since 2011.</em></p>
+        <p>What sets us apart is our commitment to making every scoop of ice cream with love and care. We take real pride in using only the finest ingredients, so every bite is packed with flavor.</p>
+        <p>Step into the shop and you'll feel the warmth of a family-run business — one that's all about bringing joy to your taste buds. We started with a simple desire to make exceptional ice cream and turn customers into regulars. We hope you'll be one of them.</p>
+
+        <div class="about__stats">
+          <div>
+            <strong>15+</strong>
+            <span>Years scooping</span>
+          </div>
+          <div>
+            <strong>12</strong>
+            <span>Flavors daily</span>
+          </div>
+          <div>
+            <strong>2</strong>
+            <span>Shops, one family</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="container">
+    <div class="faq__grid">
+      <div>
+        <div class="eyebrow"><span class="label">FAQ</span></div>
+        <h2>Common questions.</h2>
+        <p>Anything else? Give the shop a call.</p>
+      </div>
+      <div class="faq__list">
+        <details class="faq-item" open>
+          <summary>How much notice do I need for a cake?</summary>
+          <p>For simple in-stock designs — mini cones, flower piping — next day is fine. Edible photo prints and character outlines need 48 hours. Fully custom designs, 72 hours minimum. Call to confirm.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I mix any two flavors in a cake?</summary>
+          <p>Yes. Any two flavors from our daily list, layered top and bottom. We'll recommend pairings if you can't decide — see the flavors page for staff picks.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Do you ship pints?</summary>
+          <p>Not yet. Pints are pickup-only from either shop, but they hold well in a cooler for the drive home. Bring ice if you're going far.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are the Asian flavors actually Asian?</summary>
+          <p>Yes — we use real taro root, real black sesame paste, brewed milk tea, and quality matcha. No artificial colors. The flavors we grew up with, made the way we'd want them.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are there dairy-free or vegan options?</summary>
+          <p>Some sorbet flavors rotate seasonally and are dairy-free. Ask in-shop — we'll always be honest about what's in the case that day.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Do you cater parties?</summary>
+          <p>We do. Larger orders, multiple pints, several cakes for an event — call us with the date and headcount and we'll make it work.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA STRIP -->
+<section class="cta-strip">
+  <div class="container">
+    <h2>See you<br><em>at the counter.</em></h2>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px;">
+      <a href="flavors.html" class="btn">Browse flavors <span class="btn-arrow"></span></a>
+      <a href="cakes.html#how" class="btn btn--ghost">Order a cake</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <h4>Sweet Dynasty</h4>
+        <p class="footer__brand-line">Homemade <em>scoops</em>,<br>since two-<em>thousand</em><br>eleven.</p>
+      </div>
+      <div class="footer__col">
+        <h4>Brooklyn</h4>
+        <address>5918 5th Ave<br>Brooklyn, NY 11220<br>(718) 765-1668</address>
+      </div>
+      <div class="footer__col">
+        <h4>Edison</h4>
+        <address>861 Route 1 S<br>Edison, NJ 08817<br>(732) 638-9898</address>
+      </div>
+      <div class="footer__col">
+        <h4>Menu</h4>
+        <ul>
+          <li><a href="flavors.html">Flavors</a></li>
+          <li><a href="cakes.html">Cakes</a></li>
+          <li><a href="visit.html">How to order</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 Sweet Dynasty</span>
+      <span>Made on premise · Brooklyn + Edison</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
